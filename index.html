@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arco di trionfo in assonometria isometrica</title>
+<meta name="claude:search" content="Animazione passo passo dell’assonometria isometrica di un arco a coronamento orizzontale su due pilastri e un basamento, a partire dalle proiezioni ortogonali, con squadre e compasso. Si avanza tra le fasi e si possono ascoltare le indicazioni.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eef2;--paper:#fff;--ink:#17222e;--thin:#8894a0;--now:#7b3fd1;--red:#d11f1f;--box:#e58e12;--sq:#2492d1;--f1:#34d058;--f2:#66dc82;--f3:#9ceaac;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f161d;--paper:#18222c;--ink:#eef3f7;--thin:#7f8d9b;--now:#c19bff;--red:#ff6b6b;--box:#ffb04a;--sq:#55b6ee;--f1:#17662c;--f2:#22823b;--f3:#35a04f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f161d;--paper:#18222c;--ink:#eef3f7;--thin:#7f8d9b;--now:#c19bff;--red:#ff6b6b;--box:#ffb04a;--sq:#55b6ee;--f1:#17662c;--f2:#22823b;--f3:#35a04f}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.55 'Atkinson Hyperlegible',Verdana,sans-serif}
+main{max-width:1500px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,5fr) minmax(0,2fr)}
+h1{grid-column:1/-1;margin:0;font-size:1.6rem}
+svg{width:100%;max-height:86vh;background:var(--paper);border-radius:6px}
+h2{font-size:1.3rem;margin:.2em 0}
+button,select{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.p{background:var(--ink);color:var(--paper)}button:disabled{opacity:.35}:focus-visible{outline:3px solid var(--sq)}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#tip{border-left:5px solid var(--sq);padding-left:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+text{fill:var(--ink);font-size:17px;font-weight:700}
+</style></head><body><main>
+<h1>Arco di trionfo in assonometria isometrica</h1>
+<svg id="s" viewBox="-750 -50 1420 710" role="img" aria-label="Disegno della costruzione"></svg>
+<section>
+<div aria-live="polite"><div id="n"></div><h2 id="t"></h2><p id="d"></p><p id="tip"></p></div>
+<div class="r"><button id="prev">Indietro</button><button id="next" class="p">Avanti</button><button id="again">Rivedi il passo</button></div>
+<div class="r"><button id="say">🔊 Leggi ad alta voce</button><button id="stop">Ferma voce</button>
+<label>Velocità <select id="rate"><option value="0.75">Lenta</option><option value="0.95" selected>Normale</option><option value="1.2">Veloce</option></select></label></div>
+<label><input type="checkbox" id="auto"> Leggi automaticamente ogni nuovo passo</label>
+<p id="msg" role="status"></p>
+</section></main>
+<script>
+const $=i=>document.getElementById(i),c=Math.cos(Math.PI/6),k=36;
+const P=(x,y,z=0)=>[260+k*(x-y)*c,640-k*((x+y)*.5+z)];
+const F=(x,z)=>[-720+k*x,400-k*z],G=(x,y)=>[-720+k*x,620-k*y],H=(y,z)=>[-80-k*y,400-k*z];
+const V={O:P(0,0),ax:P(13.4,0),ay:P(0,6.6),az:P(0,0,4),fc:F(6,6),Y:P(7,1,7),V:P(9,1,3),Y2:P(7,4,7),V2:P(9,4,3),A:P(3,1,6),B:P(9,1,6),C:P(6,1,9),
+p0:F(0,0),p12:F(12,0),p1:F(0,1),q0:G(0,0),q5:G(0,5)};
+const W=(a,b,q=0,y='t')=>({o:'l',a,b,q,y});
+const E=(M,y,...a)=>a.map(s=>W(M(...s.slice(0,s.length/2)),M(...s.slice(s.length/2)),0,y));
+const rect=(M,a,b,c_,d,y='v')=>E(M,y,[a,c_,b,c_],[b,c_,b,d],[b,d,a,d],[a,d,a,c_]);
+const L=(a,b,y='v')=>{const q=a[0]!=b[0]&&a[1]!=b[1]&&a[2]==b[2]?1:a[2]!=b[2]?'v':2;return W(P(...a),P(...b),a[0]!=b[0]?1:a[1]!=b[1]?2:'v',y)};
+const R=(ce,r,a0,a1,b,hid)=>({o:'a',c:V[ce],r:r*k,a0,a1,b,hid});
+const T=(a,b,ang)=>({o:'m',a:V[a],b:V[b],c:V.O,ang});
+const D=(M,a,b,dx,dy,s)=>({o:'d',a:M(...a),b:M(...b),dx,dy,s});
+const r1=Math.sqrt(3),r2=3*Math.sqrt(3);
+const S=[
+['Il prospetto','Partiamo dalle proiezioni ortogonali. Nel prospetto disegniamo il basamento, i due pilastri e il blocco superiore con il fornice a tutto sesto, di raggio 3 centimetri.','Il coronamento è orizzontale, come negli archi di trionfo romani.',[...rect(F,0,12,0,1),...rect(F,1,3,1,6),...rect(F,9,11,1,6),...E(F,'v',[1,6,1,11],[1,11,11,11],[11,11,11,6]),R('fc',3,0,180,1),D(F,[0,0],[12,0],0,24,'12'),D(F,[0,0],[0,1],-18,0,'1'),D(F,[0,1],[0,6],-18,0,'5'),D(F,[1,6],[1,11],-54,0,'5'),D(F,[3,6],[9,6],0,0,'6')],[]],
+['La pianta','La pianta mostra il basamento di 12 per 5 centimetri e il blocco dell’arco di 10 per 3.','Le linee tratteggiate sono le facce interne dei pilastri, nascoste dall’alto.',[...rect(G,0,12,0,5),...rect(G,1,11,1,4),...E(G,'h',[3,1,3,4],[9,1,9,4]),D(G,[0,0],[0,5],-18,0,'5')],[]],
+['Il profilo','Nel profilo da sinistra si leggono le profondità: 1, 3 e 1 centimetri. L’altezza totale è 11.','La linea tratteggiata indica la sommità del fornice.',[...rect(H,0,5,0,1),...rect(H,1,4,1,6),...rect(H,1,4,6,11),...E(H,'h',[1,9,4,9]),D(H,[1,11],[4,11],0,-14,'3')],[]],
+['Gli assi','Segna l’origine O. Con la squadra traccia x e y a 30 gradi e z verticale.','In isometria le misure sui tre assi restano reali.',[W(V.O,V.ax,1),W(V.O,V.ay,2),W(V.O,V.az,'v')],['O']],
+['Le misure del basamento','Con il compasso riporta da O la lunghezza 12 su x, la profondità 5 su y e l’altezza 1 su z.','Prendi le aperture direttamente dalle proiezioni.',[T('p0','p12',-30),T('q0','q5',-150),T('p0','p1',-90)],[]],
+['La pianta del basamento','Traccia le parallele agli assi x e y e chiudi il rettangolo di base.','Lavora con squadra e riga appoggiata.',[L([0,0,0],[12,0,0],'o'),L([0,0,0],[0,5,0],'o'),L([12,0,0],[12,5,0],'o'),L([0,5,0],[12,5,0],'o')],[]],
+['Il basamento','Alza le verticali di 1 centimetro e disegna la faccia superiore.','Il basamento è un parallelepipedo basso.',[L([0,0,0],[0,0,1],'o'),L([12,0,0],[12,0,1],'o'),L([0,5,0],[0,5,1],'o'),L([12,5,0],[12,5,1],'o'),L([0,0,1],[12,0,1],'o'),L([0,0,1],[0,5,1],'o'),L([12,0,1],[12,5,1],'o'),L([0,5,1],[12,5,1],'o')],[]],
+['Le impronte dei pilastri','Sulla faccia superiore del basamento disegna i due rettangoli di 2 per 3 centimetri.','Distano 1 centimetro dai bordi del basamento.',[1,9].flatMap(x=>[L([x,1,1],[x+2,1,1],'o'),L([x,4,1],[x+2,4,1],'o'),L([x,1,1],[x,4,1],'o'),L([x+2,1,1],[x+2,4,1],'o')]),[]],
+['I pilastri','Alza le verticali di 5 centimetri e chiudi i pilastri.','Controlla che le verticali siano tutte parallele a z.',[1,9].flatMap(x=>[L([x,1,1],[x,1,6],'o'),L([x+2,1,1],[x+2,1,6],'o'),L([x,4,1],[x,4,6],'o'),L([x+2,4,1],[x+2,4,6],'o'),L([x,1,6],[x+2,1,6],'o'),L([x,4,6],[x+2,4,6],'o'),L([x,1,6],[x,4,6],'o'),L([x+2,1,6],[x+2,4,6],'o')]),[]],
+['Il blocco superiore','Sopra i pilastri costruisci il parallelepipedo alto 5 centimetri, lungo 10 e profondo 3.','La sua sommità è orizzontale, a 11 centimetri da terra.',[L([1,1,6],[1,1,11],'o'),L([11,1,6],[11,1,11],'o'),L([1,4,6],[1,4,11],'o'),L([11,4,6],[11,4,11],'o'),L([1,1,11],[11,1,11],'o'),L([1,4,11],[11,4,11],'o'),L([1,1,11],[1,4,11],'o'),L([11,1,11],[11,4,11],'o'),L([3,1,6],[9,1,6],'t')],['A','B']],
+['Il rombo del fornice','Sul fronte costruisci il rombo del cerchio di raggio 3, sul piano xz, con centro a metà della linea A B.','È il quadrato di lato 6 visto in isometria. C è il punto più alto del fornice.',[L([3,1,3],[9,1,3]),L([3,1,9],[9,1,9]),L([3,1,3],[3,1,9]),L([9,1,3],[9,1,9])].map(o=>({...o,y:'t'})),['C']],
+['I centri','Traccia la diagonale lunga del rombo e la linea dal vertice in alto a sinistra al punto B. Si incontrano in Y. Il secondo centro V è il vertice in basso a destra.','Sono gli stessi centri usati per il cerchio verticale.',[W(P(3,1,3),P(9,1,9),0,'r'),W(P(3,1,9),V.B,0,'r')],['Y','V']],
+['Arco piccolo','Punta in Y con raggio Y B e traccia l’arco da B a C.','L’arco è tangente alla verticale in B.',[R('Y',r1,0,120,1)],[]],
+['Arco grande','Punta in V con raggio V C e traccia l’arco da C ad A.','La curva del fornice è completa.',[R('V',r2,120,180,1)],[]],
+['La faccia posteriore','Sposta i centri Y e V di 3 centimetri lungo y e ripeti i due archi.','L’arco posteriore è nascosto: si disegna tratteggiato.',[W(V.Y2,V.Y,2,'t'),W(V.V2,V.V,2,'t'),R('Y2',r1,0,120,0,1),R('V2',r2,120,180,0,1)],[]],
+['Gli spigoli visibili','Ripassa con un segno deciso il contorno del basamento, dei pilastri, del blocco superiore e del fornice.','Dentro il fornice si vede la faccia interna del pilastro destro.',[L([0,0,0],[12,0,0]),L([0,0,0],[0,5,0]),L([0,0,0],[0,0,1]),L([12,0,0],[12,0,1]),L([0,5,0],[0,5,1]),L([0,0,1],[12,0,1]),L([0,0,1],[0,5,1]),L([12,0,1],[12,2,1]),L([0,5,1],[2,5,1]),L([7,5,1],[10,5,1]),
+L([1,1,1],[1,1,11]),L([3,1,1],[3,1,6]),L([9,1,1],[9,1,6]),L([11,1,1],[11,1,11]),L([1,4,1],[1,4,11]),L([1,1,1],[3,1,1]),L([9,1,1],[11,1,1]),L([1,1,1],[1,4,1]),L([1,1,6],[3,1,6]),L([9,1,6],[11,1,6]),L([1,1,6],[1,4,6]),L([9,1,1],[9,4,1]),L([9,4,1],[9,4,6]),L([9,1,6],[9,4,6]),L([1,1,11],[11,1,11]),L([1,4,11],[11,4,11]),L([1,1,11],[1,4,11]),L([11,1,11],[11,4,11]),R('Y',r1,0,120,1),R('V',r2,120,180,1)],[]],
+['Il colore','Colora le facce con tre toni: chiaro sopra, medio di fronte, scuro di lato.','L’arco di trionfo è completo.',[],[]]];
+let i=0,raf,run=0;
+const el=(n,a,p=$('s'))=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const j in a)e.setAttribute(j,a[j]);p.appendChild(e);return e};
+const line=(a,b,col,w,x={},p)=>el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:`var(${col})`,'stroke-width':w,...x},p);
+const txt=(s,x,y,st='')=>{el('text',{x,y,style:st}).textContent=s};
+const poly=(s,f,o=1)=>el('polygon',{points:[...s].map(n=>V[n]).join(' '),fill:f,'fill-opacity':o});
+const at=(p,r,g)=>[p[0]+r*Math.cos(g),p[1]+r*Math.sin(g)],mix=(a,b,t)=>a+(b-a)*t,mid=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)],cl=v=>Math.max(0,Math.min(1,v));
+function compass(n,p){const d=Math.hypot(p[0]-n[0],p[1]-n[1])||1,Lg=Math.max(150,d*.65),h=Math.sqrt(Lg*Lg-d*d/4);
+ let ux=(p[1]-n[1])/d,uy=-(p[0]-n[0])/d;if(uy>0){ux=-ux;uy=-uy}
+ const o=[(n[0]+p[0])/2+ux*h,(n[1]+p[1])/2+uy*h];
+ line(o,n,'--sq',6);line(o,p,'--sq',6);line(o,[o[0]+ux*26,o[1]+uy*26],'--ink',7);
+ el('circle',{cx:o[0],cy:o[1],r:8,fill:'var(--paper)',stroke:'var(--ink)','stroke-width':3});
+ el('circle',{cx:n[0],cy:n[1],r:3,fill:'var(--ink)'});el('circle',{cx:p[0],cy:p[1],r:4,fill:'var(--now)'})}
+function square(s,m){const q=s.q,a=s.a,o=(1-m)*70,l=q=='v'?300:270;let p,base;
+ if(q==2){p=[a,[a[0]-l*c,a[1]],[a[0]-l*c,a[1]-l/2]];base=[a[0]-l*c,a[0],a[1]]}
+ else if(q==1){p=[a,[a[0]+l*c,a[1]],[a[0]+l*c,a[1]-l/2]];base=[a[0],a[0]+l*c,a[1]]}
+ else{const x=a[0]+l/2,y=a[1]+5;p=[[x,y],[x-l/2,y],[x-l/2,y-l*c]];base=[x-l/2-20,x+20,y]}
+ const g=el('g',{transform:`translate(${o},${o/3})`,opacity:m});
+ el('polygon',{points:p.join(' '),fill:'var(--sq)','fill-opacity':.2,stroke:'var(--sq)','stroke-width':1.5},g);
+ el('polygon',{points:`${base[0]},${base[2]} ${base[1]},${base[2]} ${(base[0]+base[1])/2},${base[2]+40}`,fill:'var(--sq)','fill-opacity':.4},g)}
+function arc(ce,r,g0,g1,col,w,h){if(Math.abs(g1-g0)<.001)return;el('path',{d:`M${at(ce,r,g0)}A${r} ${r} 0 0 ${g1>g0?1:0} ${at(ce,r,g1)}`,fill:'none',stroke:`var(${col})`,'stroke-width':w,'stroke-dasharray':h?'11 7':'none'})}
+function op(s,u,cur,tool){if(u<=0)return;
+ if(s.o=='l'){const q=s.q,d=q?cl((u-.4)/.6):u;
+  if(d>0){const e=mid(s.a,s.b,d),y=s.y;
+   if(y=='h'){line(s.a,e,'--paper',5);line(s.a,e,cur?'--now':'--ink',3,{'stroke-dasharray':'11 7'})}
+   else line(s.a,e,cur?'--now':y=='v'?'--ink':y=='o'?'--box':y=='r'?'--red':'--thin',y=='v'?3.2:y=='o'?(cur?4:2):cur?2.5:1.3)}
+  if(q&&tool)square(s,cl(u/.4))}
+ else if(s.o=='a'){const g0=-s.a0*Math.PI/180,g=mix(g0,-s.a1*Math.PI/180,u);arc(s.c,s.r,g0,g,cur?'--now':s.b?'--ink':'--thin',s.b?3.5:cur?2.5:1.3,s.hid);if(tool)compass(s.c,at(s.c,s.r,g))}
+ else if(s.o=='m'){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],r=Math.hypot(dx,dy),g0=Math.atan2(dy,dx),g1=s.ang*Math.PI/180;
+  let dg=g1-g0;dg=Math.atan2(Math.sin(dg),Math.cos(dg));
+  const m=cl((u-.3)/.35),d=cl((u-.65)/.35),n=mid(s.a,s.c,m),g=d>0?g1-.2+.4*d:g0+(dg-.2*cl((u-.55)/.1))*m;
+  if(cur&&u<1)line(s.a,s.b,'--red',4);
+  if(d>0)arc(s.c,r,g1-.2,g,cur?'--now':'--thin',cur?3:1.5);
+  if(tool)compass(n,at(n,r,g))}
+ else{const a=[s.a[0]+s.dx,s.a[1]+s.dy],b=[s.b[0]+s.dx,s.b[1]+s.dy],v=s.dx!=0;
+  line(s.a,a,'--red',.7);line(s.b,b,'--red',.7);const e=mid(a,b,u);line(a,e,'--red',1);
+  for(const p of[a,e])line([p[0]-4,p[1]+4],[p[0]+4,p[1]-4],'--red',1.5);
+  if(u==1)txt(s.s,(a[0]+b[0])/2+(v?4:-14),(a[1]+b[1])/2+(v?5:-5),'fill:var(--red);font-size:15px')}}
+const off={O:[-6,24],A:[-20,4],B:[10,14],C:[-8,-10],Y:[10,16],V:[10,12]},poff={};
+function paint(){const G_=(p,f)=>el('polygon',{points:p.map(a=>P(...a)).join(' '),fill:f,stroke:'var(--ink)','stroke-width':2.5,'stroke-linejoin':'round'});
+ const a='#f8b45e',b='#fbe093',t='#fef4c8';
+ const box=(x,X,y,Y,z,Z,top)=>{G_([[x,y,z],[x,Y,z],[x,Y,Z],[x,y,Z]],a);G_([[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]],b);if(top)G_([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],t)};
+ box(0,12,0,5,0,1,1);box(9,11,1,4,1,6);box(1,3,1,4,1,6);
+ const p=(x,z)=>P(x,1,z),s=r1*k,q=r2*k;
+ el('path',{d:`M${V.B}L${P(9,4,6)}A${s} ${s} 0 0 0 ${V.B}Z`,fill:'#e99a45'});
+ el('path',{d:`M${V.C}L${V.B}A${s} ${s} 0 0 0 ${V.C}Z`,fill:'#e99a45',stroke:'var(--ink)','stroke-width':2.5});
+ el('path',{d:`M${p(1,6)}L${p(1,11)}L${p(11,11)}L${p(11,6)}L${V.B}A${s} ${s} 0 0 0 ${V.C}A${q} ${q} 0 0 0 ${V.A}Z`,fill:b,stroke:'var(--ink)','stroke-width':2.5});
+ G_([[1,1,6],[1,4,6],[1,4,11],[1,1,11]],a);G_([[1,1,11],[11,1,11],[11,4,11],[1,4,11]],t)}
+function draw(t){$('s').innerHTML='';const s=S[i],last=i==S.length-1,n=s[3].length;
+ txt('Prospetto',-720,-20);txt('Profilo da sinistra',-260,-20);txt('Pianta',-720,650);
+ S.slice(0,last?3:i).forEach(p=>p[3].forEach(g=>op(g,1)));
+ if(last)paint();
+ s[3].forEach((g,j)=>{const u=cl(t*n-j);op(g,u,true,u>0&&(u<1||j==n-1))});
+ if(i>2){txt('x',V.ax[0]+6,V.ax[1]);txt('y',V.ay[0]-16,V.ay[1]);txt('z',V.az[0]+6,V.az[1])}
+ S.slice(0,i+1).forEach((p,j)=>(p[4]||[]).forEach(h=>{if(j==i&&n&&t<.99)return;const q=String(h),name=q.replace('p',''),o=q[0]=='p'&&poff[name]||off[name];
+  el('circle',{cx:V[q][0],cy:V[q][1],r:j==i?5:3.5,fill:'var(--paper)',stroke:j==i?'var(--now)':'var(--ink)','stroke-width':2});txt(name,V[q][0]+o[0],V[q][1]+o[1])}))}
+function play(){cancelAnimationFrame(raf);const n=S[i][3].length,time=g=>g.o=='m'?3600:g.o=='a'?1800:g.q?2000:900,dur=Math.min(12000,n*Math.max(0,...S[i][3].map(time)));let t0;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!dur)return draw(1);
+ draw(0);raf=requestAnimationFrame(function f(now){t0??=now;const t=cl((now-t0)/dur);draw(t);if(t<1)raf=requestAnimationFrame(f)})}
+const tts=window.speechSynthesis;
+function stop(){run++;tts&&tts.cancel()}
+function say(){if(!tts){$('msg').textContent='Questo browser non supporta la lettura vocale. Prova Chrome, Edge o Safari.';return}
+ stop();const id=run,v=tts.getVoices().find(v=>v.lang.startsWith('it'));
+ `${S[i][0]}. ${S[i][1]} ${S[i][2]}`.match(/[^.:]+(?:[.:](?!\s)[^.:]*)*[.:]?/g).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang='it-IT';if(v)u.voice=v;u.rate=+$('rate').value;
+  u.onerror=e=>{if(id==run&&e.error!='interrupted'&&e.error!='canceled')$('msg').textContent='La voce non è partita. Apri la pagina in Chrome, Edge o Safari e controlla il volume.'};tts.speak(u)})}
+function go(j){stop();i=Math.max(0,Math.min(S.length-1,j));$('n').textContent=`Passo ${i+1} di ${S.length}`;$('t').textContent=S[i][0];$('d').textContent=S[i][1];$('tip').textContent=S[i][2];$('msg').textContent='';
+ $('prev').disabled=!i;$('next').disabled=i==S.length-1;play();if($('auto').checked)say()}
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('again').onclick=play;$('say').onclick=say;$('stop').onclick=stop;
+$('auto').onchange=e=>e.target.checked?say():stop();
+onkeydown=e=>{if(e.target.tagName=='SELECT')return;if(e.key=='ArrowRight')go(i+1);if(e.key=='ArrowLeft')go(i-1)};
+go(0);
+</script></body></html>
